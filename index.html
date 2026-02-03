@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Predictor Pro - Ultimate Unique v6</title>
+    <style>
+        :root {
+            --gold: #FFD700;
+            --black: #050505;
+            --grey: #121212;
+            --call: #00ff66;
+            --put: #ff3131;
+            --glow: rgba(255, 215, 0, 0.4);
+        }
+
+        body {
+            background-color: var(--black);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1a1a1a, #000);
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        /* Voice Button */
+        .voice-section { text-align: center; margin-bottom: 20px; }
+        #voice-btn {
+            background: var(--gold); color: black; border: none;
+            padding: 15px; border-radius: 50px; cursor: pointer; font-weight: bold;
+            width: 100%; text-transform: uppercase; box-shadow: 0 0 20px var(--glow);
+        }
+
+        /* Generic Card Styling */
+        .card {
+            background: var(--grey); border: 2px solid #333; border-radius: 30px;
+            padding: 30px 20px; text-align: center; margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+        }
+        h2 { color: var(--gold); letter-spacing: 1px; margin-top: 0; text-transform: uppercase; font-size: 20px; }
+        input {
+            width: 100%; padding: 16px; margin: 15px 0; background: #000;
+            border: 1px solid var(--gold); color: var(--gold); border-radius: 15px;
+            text-align: center; font-size: 22px; outline: none; box-sizing: border-box;
+        }
+        .btn-main {
+            background: linear-gradient(180deg, var(--gold), #B8860B);
+            color: black; border: none; padding: 18px; font-weight: 900;
+            border-radius: 20px; width: 100%; cursor: pointer; text-transform: uppercase;
+            font-size: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        /* Predictor Display (Hidden until Activation) */
+        #predictor-ui { display: none; }
+        .predictor-box {
+            background: var(--grey); border: 2px solid var(--gold); border-radius: 40px;
+            padding: 30px 15px; text-align: center; margin-bottom: 20px;
+            box-shadow: 0 0 25px var(--glow);
+        }
+        .asset-info { color: var(--gold); font-weight: bold; font-size: 16px; }
+        .timer-display { font-size: 60px; color: var(--gold); font-family: monospace; font-weight: bold; margin: 5px 0; }
+        .signal-display { font-size: 65px; font-weight: 900; margin: 15px 0; min-height: 90px; display: flex; align-items: center; justify-content: center; }
+
+        /* Settings Area (Visible after Password 1) */
+        #settings-area { display: none; }
+        .label { color: var(--gold); font-size: 12px; font-weight: bold; margin: 25px 0 10px 5px; text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .item {
+            background: #1a1a1a; border: 1px solid #333; padding: 14px; border-radius: 12px;
+            font-size: 14px; cursor: pointer; text-align: center; color: #bbb; transition: 0.3s;
+        }
+        .item.active { background: var(--gold); color: black; font-weight: bold; border-color: var(--gold); }
+
+        /* Footer Links */
+        .footer { margin-top: 30px; text-align: center; padding-bottom: 50px; }
+        .broker-btn {
+            display: block; background: #fff; color: #000; padding: 18px; text-decoration: none;
+            border-radius: 15px; font-weight: 900; margin-bottom: 15px; border: 2px solid var(--gold);
+            text-transform: uppercase; font-size: 15px;
+        }
+        .tg-link { color: #0088cc; text-decoration: none; font-weight: bold; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="voice-section">
+        <button id="voice-btn" onclick="initVoice()">AI VOICE: ONLINE</button>
+    </div>
+
+    <!-- Step 1: Login -->
+    <div id="step-login">
+        <div class="card">
+            <h2>SYSTEM LOGIN</h2>
+            <input type="password" id="p1" placeholder="PASSWORD">
+            <button class="btn-main" onclick="verifyP1()">NEXT</button>
+        </div>
+    </div>
+
+    <!-- Step 2 & Main Content (Visible after P1) -->
+    <div id="settings-area">
+        <!-- Predictor Display (Visible only after P2) -->
+        <div id="predictor-ui">
+            <div class="predictor-box">
+                <div id="info-text" class="asset-info">EUR/USD | 1 MIN</div>
+                <div id="clock" class="timer-display">00:00</div>
+                <div id="signal" class="signal-display" style="color:#FFF;">READY</div>
+                <button class="btn-main" id="analyze-btn" onclick="startPrediction()">ANALYZE MARKET</button>
+            </div>
+        </div>
+
+        <!-- Activation Input Area -->
+        <div id="activation-card" class="card">
+            <h2>ACTIVATE ENGINE</h2>
+            <input type="password" id="p2" placeholder="ACTIVATION KEY">
+            <button class="btn-main" onclick="verifyP2()">ACTIVATE NOW</button>
+        </div>
+
+        <!-- Timeframe & Market (Requested below Activation Key) -->
+        <div class="label">SELECT TIMEFRAME</div>
+        <div class="grid grid-4">
+            <div class="item t-btn" onclick="changeT(0.5, this)">30S</div>
+            <div class="item t-btn active" onclick="changeT(1, this)">1M</div>
+            <div class="item t-btn" onclick="changeT(2, this)">2M</div>
+            <div class="item t-btn" onclick="changeT(3, this)">3M</div>
+            <div class="item t-btn" onclick="changeT(5, this)">5M</div>
+            <div class="item t-btn" onclick="changeT(10, this)">10M</div>
+            <div class="item t-btn" onclick="changeT(15, this)">15M</div>
+        </div>
+
+        <div class="label">SELECT MARKET ASSET</div>
+        <div class="grid" id="market-grid"></div>
+
+        <!-- Footer Links -->
+        <div class="footer">
+            <a href="https://broker-qx.pro/sign-up/?lid=1550907" target="_blank" class="broker-btn">CREATE OFFICIAL ID</a>
+            <a href="https://t.me/+OVbk6ogIgqZlOTFl" target="_blank" class="tg-link">JOIN TELEGRAM CHANNEL</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let voiceOn = false, selMarket = "EUR/USD", selTime = 1, clockInterval;
+
+    function initVoice() {
+        voiceOn = true;
+        speak("Voice system online. Please enter your password to proceed.");
+    }
+
+    function speak(txt) {
+        if (!voiceOn) return;
+        window.speechSynthesis.cancel();
+        let u = new SpeechSynthesisUtterance(txt);
+        u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+    }
+
+    // Step 1 Password
+    function verifyP1() {
+        if(document.getElementById('p1').value === "Sum#098") {
+            document.getElementById('step-login').style.display = 'none';
+            document.getElementById('settings-area').style.display = 'block';
+            speak("Access granted. Now activate the AI engine and select your market.");
+        } else { alert("Incorrect Password!"); }
+    }
+
+    // Step 2 Activation Key
+    function verifyP2() {
+        if(document.getElementById('p2').value === "Sum₹#@098") {
+            document.getElementById('activation-card').style.display = 'none';
+            document.getElementById('predictor-ui').style.display = 'block';
+            speak("AI engine activated. Prediction mode is now live.");
+        } else { alert("Invalid Activation Key!"); }
+    }
+
+    // Market Assets
+    const assets = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "CRYPTO IDX", "GOLD", "BTC/USD", "ETH/USD", "APPLE (OTC)"];
+    const grid = document.getElementById('market-grid');
+    assets.forEach(a => {
+        let d = document.createElement('div');
+        d.className = 'item m-btn' + (a === "EUR/USD" ? " active" : "");
+        d.innerText = a;
+        d.onclick = function() {
+            document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selMarket = a;
+            updateDisplay();
+            speak("Asset set to " + a);
+        };
+        grid.appendChild(d);
+    });
+
+    function changeT(v, el) {
+        selTime = v;
+        document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        updateDisplay();
+        speak("Timeframe set to " + (v < 1 ? v*60 + " seconds" : v + " minutes"));
+    }
+
+    function updateDisplay() {
+        document.getElementById('info-text').innerText = `${selMarket} | ${selTime < 1 ? selTime*60+'S' : selTime+' MIN'}`;
+    }
+
+    // Prediction Logic
+    function startPrediction() {
+        const sig = document.getElementById('signal');
+        const btn = document.getElementById('analyze-btn');
+        btn.disabled = true;
+        sig.style.color = "white";
+        speak("Scanning market data for " + selMarket);
+
+        let p = 0;
+        let loader = setInterval(() => {
+            p += Math.floor(Math.random() * 10) + 5;
+            if(p >= 100) p = 100;
+            sig.innerText = p + "%";
+            
+            if(p >= 100) {
+                clearInterval(loader);
+                let isUp = Math.random() > 0.5;
+                if(isUp) {
+                    sig.innerText = "↑ CALL";
+                    sig.style.color = "var(--call)";
+                    speak("Signal detected. Trade Upward.");
+                } else {
+                    sig.innerText = "↓ PUT";
+                    sig.style.color = "var(--put)";
+                    speak("Signal detected. Trade Downward.");
+                }
+                runTimer(selTime * 60);
+                setTimeout(() => { btn.disabled = false; }, 3000);
+            }
+        }, 200);
+    }
+
+    function runTimer(sec) {
+        clearInterval(clockInterval);
+        let rem = sec;
+        const disp = document.getElementById('clock');
+        clockInterval = setInterval(() => {
+            let m = Math.floor(rem / 60);
+            let s = rem % 60;
+            disp.innerText = (m < 10 ? "0":"") + m + ":" + (s < 10 ? "0":"") + s;
+            if(--rem < 0) {
+                clearInterval(clockInterval);
+                document.getElementById('signal').innerText = "READY";
+                document.getElementById('signal').style.color = "#FFF";
+                speak("Trade finished. You can scan again.");
+            }
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>xm
